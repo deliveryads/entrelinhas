@@ -1,7 +1,6 @@
-/* Service worker do app Entrelinhas: notificações (OneSignal) + funcionamento offline */
-try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
+/* Service worker do app Entrelinhas: só funcionamento offline (sem notificações desde a v1.22, D49) */
 
-const CACHE = 'entrelinhas-v24';
+const CACHE = 'entrelinhas-v25';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +9,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Só os arquivos do próprio app passam pelo cache; chamadas ao n8n e ao OneSignal vão direto para a rede.
+// Só os arquivos do próprio app passam pelo cache; chamadas ao Apps Script e a outros endereços vão direto para a rede.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
